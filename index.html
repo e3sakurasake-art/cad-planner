@@ -38,14 +38,12 @@
   </div>
 
   <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 shrink-0">
-    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">CAD</div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">簡単間取り・敷地CADプランナー</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block truncate">
-            0.5mグリッド・建ぺい率/容積率チェック・方位回転・日当たり表示・JSON/PNG出力
-          </p>
+          <p class="text-[11px] text-slate-500 hidden sm:block truncate">上から順に決めていける間取り・敷地プランナー</p>
         </div>
       </div>
 
@@ -65,320 +63,314 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-[1680px] w-full mx-auto p-2.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-    <aside class="lg:col-span-4 xl:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-4">
-      <section class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-bold text-slate-800">✏️ 選択中のブロック（左パネル）</h2>
-          <span id="selectedBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">未選択</span>
-        </div>
-
-        <div id="noSelectionHint" class="text-xs text-slate-500 bg-white border border-dashed border-slate-200 rounded-xl p-3 text-center">
-          図面上のブロックをクリックすると、名称・幅・奥行・畳数・向きなどを編集できます。
-        </div>
-
-        <div id="selectionEditor" class="hidden space-y-2.5">
-          <div class="grid grid-cols-3 gap-2">
-            <div class="col-span-2">
-              <label for="propName" class="block text-[11px] font-semibold text-slate-600 mb-1">部屋・ブロック名</label>
-              <input id="propName" type="text" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium" />
-            </div>
-            <div>
-              <label for="propFloor" class="block text-[11px] font-semibold text-slate-600 mb-1">階</label>
-              <select id="propFloor" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
-                <option value="1">1階</option>
-                <option value="2">2階</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label for="propW" class="block text-[11px] font-semibold text-slate-600 mb-1">幅 (m)</label>
-              <input id="propW" type="number" step="0.5" min="0.5" max="30" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
-            </div>
-            <div>
-              <label for="propH" class="block text-[11px] font-semibold text-slate-600 mb-1">奥行 (m)</label>
-              <input id="propH" type="number" step="0.5" min="0.5" max="30" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
-            </div>
-            <div>
-              <label for="propTatami" class="block text-[11px] font-semibold text-slate-600 mb-1">畳数 (帖)</label>
-              <input id="propTatami" type="number" step="0.5" min="0.5" max="120" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs">
-            <span class="text-slate-500">面積目安</span>
-            <span id="propAreaSummary" class="font-bold text-slate-800">0.00 m²（0.00 坪）</span>
-          </div>
-
-          <div id="underfloorWrap" class="hidden flex items-center justify-between bg-amber-50/70 px-2.5 py-1.5 rounded-xl border border-amber-200">
-            <label for="propUnderfloor" class="text-xs font-semibold text-amber-950 cursor-pointer">🔥 床暖房</label>
-            <input id="propUnderfloor" type="checkbox" class="w-4 h-4 rounded accent-amber-600 cursor-pointer" />
-          </div>
-
-          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
-            <button id="rotate90Btn" type="button" class="py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">↻ 90°回転</button>
-            <button id="duplicateBtn" type="button" class="py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">⧉ 複製</button>
-            <button id="deleteBlockBtn" type="button" class="py-1.5 px-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">🗑 削除</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="space-y-2 border-t border-slate-100 pt-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold text-slate-800">🏢 フロア切替</h2>
-          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
-            <input id="ghostOtherFloor" type="checkbox" checked class="rounded accent-slate-900 cursor-pointer" />
-            <span>他階を下絵表示</span>
-          </label>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button id="floor1Btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold border bg-slate-900 text-white border-slate-900">1階 プラン</button>
-          <button id="floor2Btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-200 hover:bg-slate-50">2階 プラン</button>
-        </div>
-      </section>
-
-      <section class="space-y-2.5 border-t border-slate-100 pt-3">
-        <h2 class="text-xs font-bold text-slate-800">➕ 部屋・ブロックを追加</h2>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" data-add-type="kitchen" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-amber-500"></span>キッチン</button>
-          <button type="button" data-add-type="dining" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-yellow-300 bg-yellow-50/80 hover:bg-yellow-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-yellow-500"></span>ダイニング</button>
-          <button type="button" data-add-type="building" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-sky-500"></span>リビング</button>
-          <button type="button" data-add-type="room" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-indigo-500"></span>居室・寝室</button>
-          <button type="button" data-add-type="bath" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-cyan-200 bg-cyan-50/70 hover:bg-cyan-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-cyan-500"></span>風呂</button>
-          <button type="button" data-add-type="washbasin" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-sky-400"></span>洗面</button>
-          <button type="button" data-add-type="laundry" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-teal-500"></span>ランドリー</button>
-          <button type="button" data-add-type="study" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-emerald-500"></span>書斎</button>
-          <button type="button" data-add-type="entrance" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-orange-500"></span>玄関・ホール</button>
-          <button type="button" data-add-type="stairs" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-amber-300 bg-amber-50/60 hover:bg-amber-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-amber-600"></span>階段</button>
-          <button type="button" data-add-type="storage" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-purple-500"></span>収納・WIC</button>
-          <button type="button" data-add-type="void" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-sky-300 bg-sky-50/80 hover:bg-sky-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded border border-dashed border-sky-600 bg-white"></span>吹き抜け</button>
-          <button type="button" data-add-type="washroom" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-teal-500"></span>洗面・脱衣</button>
-          <button type="button" data-add-type="toilet" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-indigo-400"></span>トイレ</button>
-          <button type="button" data-add-type="hall" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-slate-400"></span>廊下・CL</button>
-          <button type="button" data-add-type="parking" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-slate-600"></span>駐車スペース</button>
-          <button type="button" data-add-type="garden" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-emerald-600"></span>庭・アプローチ</button>
-          <button type="button" data-add-type="balcony" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-sky-600"></span>バルコニー</button>
-        </div>
-      </section>
-
-      <section class="space-y-2 border-t border-slate-100 pt-3">
-        <h2 class="text-xs font-bold text-slate-800">📐 土地の形を選択</h2>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" data-land-shape="rect" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-slate-900 text-white border-slate-900">整形地（長方形）</button>
-          <button type="button" data-land-shape="l_shape" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 hover:bg-slate-50">L字型（不整形）</button>
-          <button type="button" data-land-shape="flag" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 hover:bg-slate-50">旗竿地</button>
-          <button type="button" data-land-shape="trapezoid" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 hover:bg-slate-50">台形・角切り</button>
-        </div>
-      </section>
-
-      <section class="space-y-2 border-t border-slate-100 pt-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold text-slate-800">🛣️ 道路の向き（接道側）</h2>
-          <span id="roadDirLabel" class="text-[11px] font-bold text-slate-600">南側接道</span>
-        </div>
-        <div class="grid grid-cols-4 gap-1.5">
-          <button type="button" data-road-dir="N" class="road-dir-btn py-1.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200">北</button>
-          <button type="button" data-road-dir="E" class="road-dir-btn py-1.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200">東</button>
-          <button type="button" data-road-dir="S" class="road-dir-btn py-1.5 rounded-xl border text-xs font-bold bg-slate-900 text-white border-slate-900">南</button>
-          <button type="button" data-road-dir="W" class="road-dir-btn py-1.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200">西</button>
-        </div>
-      </section>
-    </aside>
-
-    <div class="lg:col-span-8 xl:col-span-9 space-y-3 min-w-0">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-xs font-bold text-slate-800 shrink-0">🎯 選択中のブロック：</span>
-          <span id="topSelectedSummary" class="text-xs text-slate-600 truncate">ブロックを選択してください</span>
-        </div>
-        <div id="topQuickActions" class="hidden flex items-center gap-1.5 shrink-0">
-          <button id="topRotateBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold">↻ 90°</button>
-          <button id="topDupBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold">⧉ 複製</button>
-          <button id="topDelBtn" type="button" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">🗑 削除</button>
-        </div>
+  <main class="flex-1 max-w-5xl w-full mx-auto p-2.5 sm:p-4 space-y-3.5">
+    <!-- 1. 敷地面積(坪)・建ぺい率・容積率 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-slate-900">1. 敷地面積（坪）・建ぺい率・容積率</h2>
+        <span id="landAreaBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">約 36.0 坪（119.0 m²）</span>
       </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="setNorthModeBtn" type="button" class="px-3 py-1.5 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-900 text-xs font-bold">🧭 こちらを北にする</button>
-          <button id="rotateCompass90Btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold">↻ 方位90°回転</button>
-          <span id="northAngleBadge" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">北：上 (0°)</span>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+          <label for="landTsuboInput" class="block text-[11px] font-bold text-slate-600 mb-1">敷地面積（坪）</label>
+          <div class="flex items-center gap-1.5">
+            <input id="landTsuboInput" type="number" step="0.5" min="5" max="1000" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold" />
+            <span class="text-xs font-semibold text-slate-500">坪</span>
+          </div>
+          <input id="landTsuboSlider" type="range" min="10" max="200" step="0.5" class="w-full mt-2 accent-slate-900" />
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5">
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50/70 text-xs font-bold text-amber-950 cursor-pointer">
-            <input id="sunToggle" type="checkbox" checked class="rounded accent-amber-500" />
-            <span>☀️ 日当たり表示</span>
-          </label>
-          <div id="sunModeGroup" class="flex flex-wrap items-center gap-1">
-            <button type="button" data-sun-mode="all" class="sun-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-bold bg-slate-900 text-white border-slate-900">終日</button>
-            <button type="button" data-sun-mode="sunrise" class="sun-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-bold bg-white text-amber-900 border-amber-200">🌅 東・朝日</button>
-            <button type="button" data-sun-mode="noon" class="sun-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-bold bg-white text-orange-900 border-orange-200">☀️ 南・強光</button>
-            <button type="button" data-sun-mode="sunset" class="sun-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-bold bg-white text-rose-900 border-rose-200">🌇 西・夕日</button>
+        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+          <label for="coverageInput" class="block text-[11px] font-bold text-slate-600 mb-1">建ぺい率 (%)</label>
+          <div class="flex items-center gap-1.5">
+            <input id="coverageInput" type="number" step="5" min="10" max="100" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold" />
+            <span class="text-xs font-semibold text-slate-500">%</span>
+          </div>
+          <div class="flex items-center gap-1 mt-2">
+            <button type="button" data-cov="40" class="cov-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">40%</button>
+            <button type="button" data-cov="50" class="cov-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">50%</button>
+            <button type="button" data-cov="60" class="cov-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">60%</button>
+            <button type="button" data-cov="70" class="cov-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">70%</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+          <label for="farInput" class="block text-[11px] font-bold text-slate-600 mb-1">容積率 (%)</label>
+          <div class="flex items-center gap-1.5">
+            <input id="farInput" type="number" step="10" min="20" max="800" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold" />
+            <span class="text-xs font-semibold text-slate-500">%</span>
+          </div>
+          <div class="flex items-center gap-1 mt-2">
+            <button type="button" data-far="80" class="far-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">80%</button>
+            <button type="button" data-far="100" class="far-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">100%</button>
+            <button type="button" data-far="200" class="far-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">200%</button>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div id="canvasWrapper" class="cad-grid-bg w-full h-[460px] sm:h-[540px] lg:h-[580px] relative overflow-hidden">
-          <svg id="cadSvg" class="w-full h-full block touch-none select-none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="minorGrid" width="10" height="10" patternUnits="userSpaceOnUse">
-                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="0.6" />
-              </pattern>
-              <pattern id="majorGrid" width="20" height="20" patternUnits="userSpaceOnUse">
-                <rect width="20" height="20" fill="url(#minorGrid)" />
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(100,116,139,0.34)" stroke-width="1" />
-              </pattern>
-              <linearGradient id="sunriseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#fb923c" stop-opacity="0.34" />
-                <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
-              </linearGradient>
-              <linearGradient id="sunsetGrad" x1="100%" y1="0%" x2="0%" y2="0%">
-                <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.34" />
-                <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
-              </linearGradient>
-              <linearGradient id="southSunGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop id="southStop1" offset="0%" stop-color="#f59e0b" stop-opacity="0.30" />
-                <stop id="southStop2" offset="100%" stop-color="#fef08a" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-
-            <g id="viewportGroup">
-              <rect x="-4000" y="-4000" width="8000" height="8000" fill="url(#majorGrid)" />
-              <g id="sunLayer"></g>
-              <g id="landLayer"></g>
-              <g id="ghostLayer"></g>
-              <g id="blocksLayer"></g>
-              <g id="dimLayer"></g>
-            </g>
-            <g id="compassHud" transform="translate(62, 62)"></g>
-          </svg>
-
-          <div class="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-1.5 bg-white/95 border border-slate-200 rounded-2xl p-1.5 shadow-md">
-            <button id="zoomInBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-200 font-bold text-lg">＋</button>
-            <div id="zoomPercentLabel" class="text-[10px] font-bold text-center text-slate-600 py-0.5">100%</div>
-            <button id="zoomOutBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-200 font-bold text-lg">－</button>
-            <button id="zoomResetBtn" type="button" class="w-9 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-bold">中央</button>
+    <!-- 2. 接道・セットバック・旗竿地設定 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">2. 接道・セットバック・旗竿地設定</h2>
+        <label for="roadWidthSlider" class="text-xs font-bold text-slate-900">道路幅員：<span id="roadWidthValue">4.0 m</span></label>
+      </div>
+      <input id="roadWidthSlider" type="range" min="1.5" max="12" step="0.5" class="w-full accent-slate-900" />
+      <div id="setbackInfoText" class="text-[11px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+        4.0m以上のためセットバック目安は不要です
+      </div>
+      <div id="flagOptions" class="hidden space-y-2 pt-2 border-t border-slate-100">
+        <div class="text-[11px] font-bold text-slate-700">旗竿地（アプローチ通路）調整</div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="flagWidthInput" class="block text-[11px] text-slate-600 mb-0.5">竿（通路）幅 (m)</label>
+            <input id="flagWidthInput" type="number" step="0.5" min="2" max="8" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
           </div>
+          <div>
+            <label for="flagLenInput" class="block text-[11px] text-slate-600 mb-0.5">竿（通路）長さ (m)</label>
+            <input id="flagLenInput" type="number" step="0.5" min="2" max="20" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+          </div>
+        </div>
+      </div>
+    </section>
 
-          <div id="setNorthBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-sky-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
-            <span>🧭 「北」にしたい方向を図面上でクリックしてください</span>
-            <button id="cancelNorthModeBtn" type="button" class="underline text-sky-200 hover:text-white ml-1">キャンセル</button>
+    <!-- 3. 土地の形を選択・道路の向き（接道側） -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+      <h2 class="text-sm font-bold text-slate-900">3. 土地の形・道路の向き（接道側）</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <button type="button" data-land-shape="rect" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-slate-900 text-white border-slate-900">整形地（長方形）</button>
+        <button type="button" data-land-shape="l_shape" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 hover:bg-slate-50">L字型（不整形）</button>
+        <button type="button" data-land-shape="flag" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 hover:bg-slate-50">旗竿地</button>
+        <button type="button" data-land-shape="trapezoid" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 hover:bg-slate-50">台形・角切り</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <span class="text-xs font-bold text-slate-700">道路の向き：<span id="roadDirLabel" class="text-slate-900">南側接道</span></span>
+        <div class="grid grid-cols-4 gap-1.5 w-full sm:w-auto">
+          <button type="button" data-road-dir="N" class="road-dir-btn px-3 py-1.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200">北</button>
+          <button type="button" data-road-dir="E" class="road-dir-btn px-3 py-1.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200">東</button>
+          <button type="button" data-road-dir="S" class="road-dir-btn px-3 py-1.5 rounded-xl border text-xs font-bold bg-slate-900 text-white border-slate-900">南</button>
+          <button type="button" data-road-dir="W" class="road-dir-btn px-3 py-1.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200">西</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 方位・日当たり表示 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-sm font-bold text-slate-900 mr-1">4. 方位・日当たり</h2>
+        <button id="setNorthModeBtn" type="button" class="px-3 py-1.5 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-900 text-xs font-bold">🧭 こちらを北にする</button>
+        <button id="rotateCompass90Btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold">↻ 方位90°回転</button>
+        <span id="northAngleBadge" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">北：0°回転</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50/70 text-xs font-bold text-amber-950 cursor-pointer">
+          <input id="sunToggle" type="checkbox" checked class="rounded accent-amber-500" />
+          <span>☀️ 日当たり表示</span>
+        </label>
+        <div id="sunModeGroup" class="flex flex-wrap items-center gap-1">
+          <button type="button" data-sun-mode="all" class="sun-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-bold bg-slate-900 text-white border-slate-900">終日</button>
+          <button type="button" data-sun-mode="sunrise" class="sun-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-bold bg-white text-amber-900 border-amber-200">🌅 東・朝日</button>
+          <button type="button" data-sun-mode="noon" class="sun-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-bold bg-white text-orange-900 border-orange-200">☀️ 南・強光</button>
+          <button type="button" data-sun-mode="sunset" class="sun-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-bold bg-white text-rose-900 border-rose-200">🌇 西・夕日</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. フロア切り替え -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">5. フロア切り替え</h2>
+        <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
+          <input id="ghostOtherFloor" type="checkbox" checked class="rounded accent-slate-900 cursor-pointer" />
+          <span>他階を下絵表示</span>
+        </label>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="floor1Btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold border bg-slate-900 text-white border-slate-900">1階 プラン</button>
+        <button id="floor2Btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-200 hover:bg-slate-50">2階 プラン</button>
+      </div>
+    </section>
+
+    <!-- 6. 選択中のブロック（1つだけ配置） -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-slate-900">6. 選択中のブロック</h2>
+        <span id="selectedBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">未選択</span>
+      </div>
+
+      <div id="noSelectionHint" class="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-3 text-center">
+        図面上のブロックをクリックすると、名称・幅・奥行・畳数・向きなどを編集できます。
+      </div>
+
+      <div id="selectionEditor" class="hidden space-y-2.5">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label for="propName" class="block text-[11px] font-semibold text-slate-600 mb-1">部屋・ブロック名</label>
+            <input id="propName" type="text" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium" />
+          </div>
+          <div>
+            <label for="propFloor" class="block text-[11px] font-semibold text-slate-600 mb-1">階</label>
+            <select id="propFloor" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+              <option value="1">1階</option>
+              <option value="2">2階</option>
+            </select>
           </div>
         </div>
 
-        <div class="bg-slate-50 border-t border-slate-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-          <div class="flex flex-wrap items-center gap-3">
-            <span id="statusFloorText" class="font-bold text-slate-800">表示中：1階</span>
-            <span id="statusCountsText">1階：0個 / 2階：0個</span>
-            <span id="statusCursorText">座標：0.0m, 0.0m</span>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="propW" class="block text-[11px] font-semibold text-slate-600 mb-1">幅 (m)</label>
+            <input id="propW" type="number" step="0.5" min="0.5" max="30" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
           </div>
-          <div class="text-slate-400">ドラッグ移動 / 右下角リサイズ / 空白ドラッグでパン / Deleteで削除</div>
+          <div>
+            <label for="propH" class="block text-[11px] font-semibold text-slate-600 mb-1">奥行 (m)</label>
+            <input id="propH" type="number" step="0.5" min="0.5" max="30" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
+          </div>
+          <div>
+            <label for="propTatami" class="block text-[11px] font-semibold text-slate-600 mb-1">畳数 (帖)</label>
+            <input id="propTatami" type="number" step="0.5" min="0.5" max="120" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs">
+          <span class="text-slate-500">面積目安</span>
+          <span id="propAreaSummary" class="font-bold text-slate-800">0.00 m²（0.00 坪）</span>
+        </div>
+
+        <div id="underfloorWrap" class="hidden flex items-center justify-between bg-amber-50/70 px-2.5 py-1.5 rounded-xl border border-amber-200">
+          <label for="propUnderfloor" class="text-xs font-semibold text-amber-950 cursor-pointer">🔥 床暖房</label>
+          <input id="propUnderfloor" type="checkbox" class="w-4 h-4 rounded accent-amber-600 cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+          <button id="rotate90Btn" type="button" class="py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">↻ 90°回転</button>
+          <button id="duplicateBtn" type="button" class="py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">⧉ 複製</button>
+          <button id="deleteBlockBtn" type="button" class="py-1.5 px-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">🗑 削除</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 間取り図エリア -->
+    <section class="relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">7. 間取り図エリア</h2>
+        <span class="text-[11px] text-slate-500">ドラッグ移動 / 右下角リサイズ / 空白ドラッグでパン</span>
+      </div>
+      <div id="canvasWrapper" class="cad-grid-bg w-full h-[460px] sm:h-[540px] relative overflow-hidden">
+        <svg id="cadSvg" class="w-full h-full block touch-none select-none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="minorGrid" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="0.6" />
+            </pattern>
+            <pattern id="majorGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <rect width="20" height="20" fill="url(#minorGrid)" />
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(100,116,139,0.34)" stroke-width="1" />
+            </pattern>
+            <linearGradient id="sunriseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#fb923c" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="sunsetGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="southSunGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop id="southStop1" offset="0%" stop-color="#f59e0b" stop-opacity="0.30" />
+              <stop id="southStop2" offset="100%" stop-color="#fef08a" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <g id="viewportGroup">
+            <rect x="-4000" y="-4000" width="8000" height="8000" fill="url(#majorGrid)" />
+            <g id="sunLayer"></g>
+            <g id="landLayer"></g>
+            <g id="ghostLayer"></g>
+            <g id="blocksLayer"></g>
+            <g id="dimLayer"></g>
+          </g>
+          <g id="compassHud" transform="translate(62, 62)"></g>
+        </svg>
+
+        <div class="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-1.5 bg-white/95 border border-slate-200 rounded-2xl p-1.5 shadow-md">
+          <button id="zoomInBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-200 font-bold text-lg">＋</button>
+          <div id="zoomPercentLabel" class="text-[10px] font-bold text-center text-slate-600 py-0.5">100%</div>
+          <button id="zoomOutBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-200 font-bold text-lg">－</button>
+          <button id="zoomResetBtn" type="button" class="w-9 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-bold">中央</button>
+        </div>
+
+        <div id="setNorthBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-sky-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
+          <span>🧭 「北」にしたい方向を図面上でクリックしてください</span>
+          <button id="cancelNorthModeBtn" type="button" class="underline text-sky-200 hover:text-white ml-1">キャンセル</button>
         </div>
       </div>
 
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-          <div class="xl:col-span-7 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-bold text-slate-900">🏞️ 土地の広さ・建ぺい率 / 容積率チェック</h2>
-              <span id="landAreaBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-800">約 36.0 坪（119.0 m²）</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
-                <label for="landTsuboInput" class="block text-[11px] font-bold text-slate-600 mb-1">敷地面積（坪）</label>
-                <div class="flex items-center gap-1.5">
-                  <input id="landTsuboInput" type="number" step="0.5" min="5" max="1000" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold" />
-                  <span class="text-xs font-semibold text-slate-500">坪</span>
-                </div>
-                <input id="landTsuboSlider" type="range" min="10" max="200" step="0.5" class="w-full mt-2 accent-slate-900" />
-              </div>
-
-              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
-                <label for="coverageInput" class="block text-[11px] font-bold text-slate-600 mb-1">建ぺい率 (%)</label>
-                <div class="flex items-center gap-1.5">
-                  <input id="coverageInput" type="number" step="5" min="10" max="100" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold" />
-                  <span class="text-xs font-semibold text-slate-500">%</span>
-                </div>
-                <div class="flex items-center gap-1 mt-2">
-                  <button type="button" data-cov="40" class="cov-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">40%</button>
-                  <button type="button" data-cov="50" class="cov-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">50%</button>
-                  <button type="button" data-cov="60" class="cov-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">60%</button>
-                  <button type="button" data-cov="70" class="cov-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">70%</button>
-                </div>
-              </div>
-
-              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
-                <label for="farInput" class="block text-[11px] font-bold text-slate-600 mb-1">容積率 (%)</label>
-                <div class="flex items-center gap-1.5">
-                  <input id="farInput" type="number" step="10" min="20" max="800" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold" />
-                  <span class="text-xs font-semibold text-slate-500">%</span>
-                </div>
-                <div class="flex items-center gap-1 mt-2">
-                  <button type="button" data-far="80" class="far-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">80%</button>
-                  <button type="button" data-far="100" class="far-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">100%</button>
-                  <button type="button" data-far="200" class="far-preset px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">200%</button>
-                </div>
-              </div>
-            </div>
-	<div id="floorAreaSummary" class="text-xs font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2">
-              1階：0.0 m²（0.0 坪） / 2階：0.0 m²（0.0 坪） / 延べ床：0.0 m²（0.0 坪）
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div id="coverageCheckCard" class="rounded-xl p-3 border border-emerald-200 bg-emerald-50/60 space-y-1">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-slate-800">建ぺい率チェック（1階室内目安）</span>
-                  <span id="coverageStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">OK</span>
-                </div>
-                <div id="coverageDetailText" class="text-xs text-slate-700 font-medium">現在 0.0 m² / 上限 0.0 m²</div>
-                <div id="coverageSubText" class="text-[11px] text-slate-500">敷地面積 × 建ぺい率の目安</div>
-              </div>
-
-              <div id="farCheckCard" class="rounded-xl p-3 border border-emerald-200 bg-emerald-50/60 space-y-1">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-slate-800">容積率チェック（1＋2階合計目安）</span>
-                  <span id="farStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">OK</span>
-                </div>
-                <div id="farDetailText" class="text-xs text-slate-700 font-medium">現在 0.0 m² / 上限 0.0 m²</div>
-                <div id="farSubText" class="text-[11px] text-slate-500">1階＋2階の室内ブロック合計</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="xl:col-span-5 bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-3">
-            <h3 class="text-xs font-bold text-slate-800">🚧 接道・セットバック・旗竿地設定</h3>
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <label for="roadWidthSlider" class="font-semibold text-slate-600">前面道路の幅員</label>
-                <span id="roadWidthValue" class="font-bold text-slate-900">4.0 m</span>
-              </div>
-              <input id="roadWidthSlider" type="range" min="1.5" max="12" step="0.5" class="w-full accent-slate-900" />
-              <div id="setbackInfoText" class="text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
-                4.0m以上のためセットバック目安は不要です
-              </div>
-            </div>
-
-            <div id="flagOptions" class="hidden space-y-2 pt-1 border-t border-slate-200">
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label for="flagWidthInput" class="block text-[11px] text-slate-600 mb-0.5">竿（通路）幅 (m)</label>
-                  <input id="flagWidthInput" type="number" step="0.5" min="2" max="8" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
-                </div>
-                <div>
-                  <label for="flagLenInput" class="block text-[11px] text-slate-600 mb-0.5">竿（通路）長さ (m)</label>
-                  <input id="flagLenInput" type="number" step="0.5" min="2" max="20" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
-                </div>
-              </div>
-            </div>
-          </div>
+      <div class="bg-slate-50 border-t border-slate-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="statusFloorText" class="font-bold text-slate-800">表示中：1階</span>
+          <span id="statusCountsText">1階：0個 / 2階：0個</span>
+          <span id="statusCursorText">座標：0.0m, 0.0m</span>
         </div>
-      </section>
-    </div>
+        <div class="text-slate-400">Deleteで削除</div>
+      </div>
+    </section>
+
+    <!-- 8. 部屋・ブロックを追加 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+      <h2 class="text-sm font-bold text-slate-900">8. 部屋・ブロックを追加</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5">
+        <button type="button" data-add-type="kitchen" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-amber-500"></span>キッチン</button>
+        <button type="button" data-add-type="dining" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-yellow-300 bg-yellow-50/80 hover:bg-yellow-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-yellow-500"></span>ダイニング</button>
+        <button type="button" data-add-type="building" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-sky-500"></span>リビング</button>
+        <button type="button" data-add-type="room" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-indigo-500"></span>居室・寝室</button>
+        <button type="button" data-add-type="bath" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-cyan-200 bg-cyan-50/70 hover:bg-cyan-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-cyan-500"></span>風呂</button>
+        <button type="button" data-add-type="washbasin" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-sky-400"></span>洗面</button>
+        <button type="button" data-add-type="laundry" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-teal-500"></span>ランドリー</button>
+        <button type="button" data-add-type="study" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-emerald-500"></span>書斎</button>
+        <button type="button" data-add-type="entrance" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-orange-500"></span>玄関・ホール</button>
+        <button type="button" data-add-type="stairs" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-amber-300 bg-amber-50/60 hover:bg-amber-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-amber-600"></span>階段</button>
+        <button type="button" data-add-type="storage" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-purple-500"></span>収納・WIC</button>
+        <button type="button" data-add-type="void" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-sky-300 bg-sky-50/80 hover:bg-sky-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded border border-dashed border-sky-600 bg-white"></span>吹き抜け</button>
+        <button type="button" data-add-type="washroom" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-teal-500"></span>洗面・脱衣</button>
+        <button type="button" data-add-type="toilet" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-indigo-400"></span>トイレ</button>
+        <button type="button" data-add-type="hall" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-slate-400"></span>廊下・CL</button>
+        <button type="button" data-add-type="parking" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-slate-600"></span>駐車スペース</button>
+        <button type="button" data-add-type="garden" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-emerald-600"></span>庭・アプローチ</button>
+        <button type="button" data-add-type="balcony" class="add-block-btn flex items-center gap-1.5 p-2 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 text-xs font-bold text-left"><span class="w-3 h-3 rounded bg-sky-600"></span>バルコニー</button>
+      </div>
+    </section>
+
+    <!-- 9. 延床面積を表示 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">
+      <h2 class="text-sm font-bold text-slate-900">9. 延床面積</h2>
+      <div id="floorAreaSummary" class="text-xs sm:text-sm font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5">
+        1階：0.0 m²（0.0 坪） / 2階：0.0 m²（0.0 坪） / 延べ床：0.0 m²（0.0 坪）
+      </div>
+    </section>
+
+    <!-- 10. 建ぺい率チェック・容積率チェック -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+      <h2 class="text-sm font-bold text-slate-900">10. 建ぺい率チェック・容積率チェック</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div id="coverageCheckCard" class="rounded-xl p-3 border border-emerald-200 bg-emerald-50/60 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">建ぺい率チェック（1階室内目安）</span>
+            <span id="coverageStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">OK</span>
+          </div>
+          <div id="coverageDetailText" class="text-xs text-slate-700 font-medium">現在 0.0 m² / 上限 0.0 m²</div>
+          <div id="coverageSubText" class="text-[11px] text-slate-500">敷地面積 × 建ぺい率の目安</div>
+        </div>
+
+        <div id="farCheckCard" class="rounded-xl p-3 border border-emerald-200 bg-emerald-50/60 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">容積率チェック（1＋2階合計目安）</span>
+            <span id="farStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">OK</span>
+          </div>
+          <div id="farDetailText" class="text-xs text-slate-700 font-medium">現在 0.0 m² / 上限 0.0 m²</div>
+          <div id="farSubText" class="text-[11px] text-slate-500">1階＋2階の室内ブロック合計</div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -458,7 +450,6 @@
       const landLayer = document.getElementById("landLayer");
       const ghostLayer = document.getElementById("ghostLayer");
       const blocksLayer = document.getElementById("blocksLayer");
-      const dimLayer = document.getElementById("dimLayer");
       const compassHud = document.getElementById("compassHud");
       const toastEl = document.getElementById("toast");
 
@@ -509,6 +500,7 @@
       function snapHalf(v) { return Math.round(v * 2) / 2; }
       function normalizeDeg(d) { return ((d % 360) + 360) % 360; }
       function getBlockById(id) { return state.blocks.find((b) => b.id === id) || null; }
+      function getAreaSqm(blk) { return blk.w * blk.h; }
 
       function snapshotState() {
         return JSON.parse(JSON.stringify({
@@ -642,22 +634,13 @@
 
         const g = createSvgEl("g", { transform: `rotate(${state.northDeg})` });
         if (state.sunMode === "all" || state.sunMode === "noon") {
-          g.appendChild(createSvgEl("rect", {
-            x: minX - pad, y: maxY, width: (maxX - minX) + pad * 2, height: pad,
-            fill: "url(#southSunGrad)"
-          }));
+          g.appendChild(createSvgEl("rect", { x: minX - pad, y: maxY, width: (maxX - minX) + pad * 2, height: pad, fill: "url(#southSunGrad)" }));
         }
         if (state.sunMode === "all" || state.sunMode === "sunrise") {
-          g.appendChild(createSvgEl("rect", {
-            x: maxX, y: minY - pad, width: pad, height: (maxY - minY) + pad * 2,
-            fill: "url(#sunriseGrad)"
-          }));
+          g.appendChild(createSvgEl("rect", { x: maxX, y: minY - pad, width: pad, height: (maxY - minY) + pad * 2, fill: "url(#sunriseGrad)" }));
         }
         if (state.sunMode === "all" || state.sunMode === "sunset") {
-          g.appendChild(createSvgEl("rect", {
-            x: minX - pad, y: minY - pad, width: pad, height: (maxY - minY) + pad * 2,
-            fill: "url(#sunsetGrad)"
-          }));
+          g.appendChild(createSvgEl("rect", { x: minX - pad, y: minY - pad, width: pad, height: (maxY - minY) + pad * 2, fill: "url(#sunsetGrad)" }));
         }
         sunLayer.appendChild(g);
       }
@@ -667,10 +650,7 @@
         const poly = getLandPolygonMeters();
         const pointsStr = poly.map((p) => `${p.x * SCALE},${p.y * SCALE}`).join(" ");
         landLayer.appendChild(createSvgEl("polygon", {
-          points: pointsStr,
-          fill: "rgba(255,255,255,0.88)",
-          stroke: "#0f172a",
-          "stroke-width": "2.5"
+          points: pointsStr, fill: "rgba(255,255,255,0.88)", stroke: "#0f172a", "stroke-width": "2.5"
         }));
 
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -682,10 +662,7 @@
         const roadText = createSvgEl("text", {
           x: (minX + maxX) / 2,
           y: state.roadDir === "N" ? minY - 12 : maxY + 24,
-          "text-anchor": "middle",
-          "font-size": "12",
-          "font-weight": "700",
-          fill: "#334155"
+          "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155"
         });
         roadText.textContent = `${roadLabels[state.roadDir]}（幅員 ${state.roadWidth.toFixed(1)}m）`;
         landLayer.appendChild(roadText);
@@ -706,7 +683,6 @@
       function renderBlocks() {
         ghostLayer.innerHTML = "";
         blocksLayer.innerHTML = "";
-        dimLayer.innerHTML = "";
 
         const otherFloor = state.currentFloor === 1 ? 2 : 1;
         if (state.ghostOtherFloor) {
@@ -747,12 +723,11 @@
           group.appendChild(sub);
 
           if (isSelected) {
-            const handle = createSvgEl("rect", {
+            group.appendChild(createSvgEl("rect", {
               x: x + w - 9, y: y + h - 9, width: 9, height: 9,
               fill: "#0284c7", stroke: "#ffffff", "stroke-width": "1.2",
               class: "cursor-nwse-resize", "data-resize": blk.id
-            });
-            group.appendChild(handle);
+            }));
           }
 
           group.addEventListener("pointerdown", (e) => {
@@ -795,8 +770,6 @@
         });
       }
 
-      function getAreaSqm(blk) { return blk.w * blk.h; }
-
       function updateCoverageFarUI() {
         const landSqm = state.landAreaSqm;
         const tsubo = landSqm / SQM_PER_TSUBO;
@@ -809,6 +782,11 @@
           .filter((b) => b.floor === 2 && (BLOCK_TYPES[b.type]?.category === "building") && b.type !== "void")
           .reduce((acc, b) => acc + getAreaSqm(b), 0);
         const totalArea = f1Area + f2Area;
+
+        document.getElementById("floorAreaSummary").textContent =
+          `1階：${f1Area.toFixed(1)} m²（${(f1Area / SQM_PER_TSUBO).toFixed(1)} 坪） / ` +
+          `2階：${f2Area.toFixed(1)} m²（${(f2Area / SQM_PER_TSUBO).toFixed(1)} 坪） / ` +
+          `延べ床：${totalArea.toFixed(1)} m²（${(totalArea / SQM_PER_TSUBO).toFixed(1)} 坪）`;
 
         const maxCov = landSqm * (state.coveragePct / 100);
         const maxFar = landSqm * (state.farPct / 100);
@@ -829,17 +807,6 @@
         const c2 = state.blocks.filter((b) => b.floor === 2).length;
         document.getElementById("statusFloorText").textContent = `表示中：${state.currentFloor}階`;
         document.getElementById("statusCountsText").textContent = `1階：${c1}個 / 2階：${c2}個`;
-	
-	const f1Tsubo = f1Area / SQM_PER_TSUBO;
-      		  const f2Tsubo = f2Area / SQM_PER_TSUBO;
-        	const totalTsubo = totalArea / SQM_PER_TSUBO;
-        	const floorAreaEl = document.getElementById("floorAreaSummary");
-        	if (floorAreaEl) {
-          	floorAreaEl.textContent =
-            	`1階：${f1Area.toFixed(1)} m²（${f1Tsubo.toFixed(1)} 坪） / ` +
-            	`2階：${f2Area.toFixed(1)} m²（${f2Tsubo.toFixed(1)} 坪） / ` +
-            	`延べ床：${totalArea.toFixed(1)} m²（${totalTsubo.toFixed(1)} 坪）`;
-        	}
       }
 
       function syncSelectionUI() {
@@ -847,22 +814,17 @@
         const editor = document.getElementById("selectionEditor");
         const hint = document.getElementById("noSelectionHint");
         const badge = document.getElementById("selectedBadge");
-        const topSummary = document.getElementById("topSelectedSummary");
-        const topQuick = document.getElementById("topQuickActions");
 
         if (!blk) {
           editor.classList.add("hidden");
           hint.classList.remove("hidden");
           badge.textContent = "未選択";
-          topSummary.textContent = "ブロックを選択してください";
-          topQuick.classList.add("hidden");
           return;
         }
 
         isSyncingProps = true;
         editor.classList.remove("hidden");
         hint.classList.add("hidden");
-        topQuick.classList.remove("hidden");
         badge.textContent = `${blk.floor}階`;
         document.getElementById("propName").value = blk.label;
         document.getElementById("propFloor").value = String(blk.floor);
@@ -872,7 +834,6 @@
         document.getElementById("propAreaSummary").textContent = `${getAreaSqm(blk).toFixed(2)} m²（${(getAreaSqm(blk) / SQM_PER_TSUBO).toFixed(2)} 坪）`;
         document.getElementById("underfloorWrap").classList.toggle("hidden", blk.type !== "building");
         document.getElementById("propUnderfloor").checked = Boolean(blk.underfloor);
-        topSummary.textContent = `${blk.floor}階 ${blk.label}（${blk.w}m × ${blk.h}m）`;
         isSyncingProps = false;
       }
 
@@ -905,7 +866,7 @@
         });
         document.querySelectorAll(".road-dir-btn").forEach((b) => {
           const active = b.dataset.roadDir === state.roadDir;
-          b.className = `road-dir-btn py-1.5 rounded-xl border text-xs font-bold ${active ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"}`;
+          b.className = `road-dir-btn px-3 py-1.5 rounded-xl border text-xs font-bold ${active ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"}`;
         });
         document.querySelectorAll(".sun-mode-btn").forEach((b) => {
           const active = b.dataset.sunMode === state.sunMode;
@@ -926,26 +887,17 @@
       function rotateSelected() {
         const blk = getBlockById(state.selectedId);
         if (!blk) return;
-        const tmp = blk.w;
-        blk.w = blk.h;
-        blk.h = tmp;
+        const tmp = blk.w; blk.w = blk.h; blk.h = tmp;
         blk.rot = normalizeDeg((blk.rot || 0) + 90);
-        pushHistory();
-        syncSelectionUI();
-        renderBlocks();
-        updateCoverageFarUI();
+        pushHistory(); syncSelectionUI(); renderBlocks(); updateCoverageFarUI();
       }
 
       function duplicateSelected() {
         const blk = getBlockById(state.selectedId);
         if (!blk) return;
         const copy = { ...blk, id: "blk-" + Date.now(), x: blk.x + 1, y: blk.y + 1 };
-        state.blocks.push(copy);
-        state.selectedId = copy.id;
-        pushHistory();
-        syncSelectionUI();
-        renderBlocks();
-        updateCoverageFarUI();
+        state.blocks.push(copy); state.selectedId = copy.id;
+        pushHistory(); syncSelectionUI(); renderBlocks(); updateCoverageFarUI();
         showToast("ブロックを複製しました");
       }
 
@@ -953,27 +905,20 @@
         if (!state.selectedId) return;
         state.blocks = state.blocks.filter((b) => b.id !== state.selectedId);
         state.selectedId = null;
-        pushHistory();
-        syncSelectionUI();
-        renderBlocks();
-        updateCoverageFarUI();
+        pushHistory(); syncSelectionUI(); renderBlocks(); updateCoverageFarUI();
         showToast("ブロックを削除しました");
       }
 
-      // パン操作・座標表示
       let panning = false, panStart = { x: 0, y: 0 }, viewStart = { tx: 0, ty: 0 };
       svg.addEventListener("pointerdown", (e) => {
         if (state.setNorthMode) {
           const rect = svg.getBoundingClientRect();
-          const cx = rect.left + state.view.tx;
-          const cy = rect.top + state.view.ty;
+          const cx = rect.left + state.view.tx, cy = rect.top + state.view.ty;
           const deg = (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI + 90;
           state.northDeg = Math.round(normalizeDeg(-deg) / 15) * 15;
           state.setNorthMode = false;
           document.getElementById("setNorthBanner").classList.add("hidden");
-          pushHistory();
-          syncAllUI();
-          renderAll();
+          pushHistory(); syncAllUI(); renderAll();
           showToast("北の方位を更新しました");
           return;
         }
@@ -994,7 +939,6 @@
       });
       window.addEventListener("pointerup", () => { panning = false; });
 
-      // イベント登録
       document.querySelectorAll(".add-block-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const type = btn.dataset.addType;
@@ -1002,19 +946,11 @@
           if (!meta) return;
           const blk = {
             id: "blk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-            floor: state.currentFloor,
-            type,
-            label: meta.label,
-            x: 0, y: 0,
-            w: meta.defaultW, h: meta.defaultH,
-            rot: 0, underfloor: false
+            floor: state.currentFloor, type, label: meta.label,
+            x: 0, y: 0, w: meta.defaultW, h: meta.defaultH, rot: 0, underfloor: false
           };
-          state.blocks.push(blk);
-          state.selectedId = blk.id;
-          pushHistory();
-          syncSelectionUI();
-          renderBlocks();
-          updateCoverageFarUI();
+          state.blocks.push(blk); state.selectedId = blk.id;
+          pushHistory(); syncSelectionUI(); renderBlocks(); updateCoverageFarUI();
           showToast(`${meta.label}を追加しました`);
         });
       });
@@ -1029,19 +965,13 @@
           blk.w = Math.max(0.5, snapHalf(Number(document.getElementById("propW").value) || blk.w));
           blk.h = Math.max(0.5, snapHalf(Number(document.getElementById("propH").value) || blk.h));
           blk.underfloor = document.getElementById("propUnderfloor").checked;
-          pushHistory();
-          syncSelectionUI();
-          renderBlocks();
-          updateCoverageFarUI();
+          pushHistory(); syncSelectionUI(); renderBlocks(); updateCoverageFarUI();
         });
       });
 
       document.getElementById("rotate90Btn").addEventListener("click", rotateSelected);
-      document.getElementById("topRotateBtn").addEventListener("click", rotateSelected);
       document.getElementById("duplicateBtn").addEventListener("click", duplicateSelected);
-      document.getElementById("topDupBtn").addEventListener("click", duplicateSelected);
       document.getElementById("deleteBlockBtn").addEventListener("click", deleteSelected);
-      document.getElementById("topDelBtn").addEventListener("click", deleteSelected);
 
       document.getElementById("floor1Btn").addEventListener("click", () => { state.currentFloor = 1; syncAllUI(); renderBlocks(); });
       document.getElementById("floor2Btn").addEventListener("click", () => { state.currentFloor = 2; syncAllUI(); renderBlocks(); });
@@ -1052,32 +982,16 @@
       document.querySelectorAll(".sun-mode-btn").forEach((b) => b.addEventListener("click", () => { state.sunMode = b.dataset.sunMode; syncAllUI(); renderSunLayer(); }));
       document.getElementById("sunToggle").addEventListener("change", (e) => { state.sunVisible = e.target.checked; renderSunLayer(); });
 
-      document.getElementById("rotateCompass90Btn").addEventListener("click", () => {
-        state.northDeg = normalizeDeg(state.northDeg + 90);
-        pushHistory(); syncAllUI(); renderAll();
-      });
-      document.getElementById("setNorthModeBtn").addEventListener("click", () => {
-        state.setNorthMode = true;
-        document.getElementById("setNorthBanner").classList.remove("hidden");
-      });
-      document.getElementById("cancelNorthModeBtn").addEventListener("click", () => {
-        state.setNorthMode = false;
-        document.getElementById("setNorthBanner").classList.add("hidden");
-      });
+      document.getElementById("rotateCompass90Btn").addEventListener("click", () => { state.northDeg = normalizeDeg(state.northDeg + 90); pushHistory(); syncAllUI(); renderAll(); });
+      document.getElementById("setNorthModeBtn").addEventListener("click", () => { state.setNorthMode = true; document.getElementById("setNorthBanner").classList.remove("hidden"); });
+      document.getElementById("cancelNorthModeBtn").addEventListener("click", () => { state.setNorthMode = false; document.getElementById("setNorthBanner").classList.add("hidden"); });
 
       document.getElementById("zoomInBtn").addEventListener("click", () => setZoomByButton(1.2));
       document.getElementById("zoomOutBtn").addEventListener("click", () => setZoomByButton(0.8));
       document.getElementById("zoomResetBtn").addEventListener("click", centerView);
 
-      document.getElementById("landTsuboInput").addEventListener("change", (e) => {
-        const t = Math.max(5, Number(e.target.value) || 36);
-        state.landAreaSqm = t * SQM_PER_TSUBO;
-        pushHistory(); syncAllUI(); renderAll();
-      });
-      document.getElementById("landTsuboSlider").addEventListener("input", (e) => {
-        state.landAreaSqm = Number(e.target.value) * SQM_PER_TSUBO;
-        syncAllUI(); renderAll();
-      });
+      document.getElementById("landTsuboInput").addEventListener("change", (e) => { state.landAreaSqm = Math.max(5, Number(e.target.value) || 36) * SQM_PER_TSUBO; pushHistory(); syncAllUI(); renderAll(); });
+      document.getElementById("landTsuboSlider").addEventListener("input", (e) => { state.landAreaSqm = Number(e.target.value) * SQM_PER_TSUBO; syncAllUI(); renderAll(); });
       document.getElementById("coverageInput").addEventListener("change", (e) => { state.coveragePct = Number(e.target.value) || 60; pushHistory(); updateCoverageFarUI(); });
       document.getElementById("farInput").addEventListener("change", (e) => { state.farPct = Number(e.target.value) || 200; pushHistory(); updateCoverageFarUI(); });
       document.querySelectorAll(".cov-preset").forEach((b) => b.addEventListener("click", () => { state.coveragePct = Number(b.dataset.cov); pushHistory(); syncAllUI(); }));
@@ -1099,31 +1013,22 @@
         });
       });
       document.getElementById("resetBtn").addEventListener("click", () => {
-        state.blocks = createSampleBlocks(state.landAreaSqm);
-        state.selectedId = "blk-living";
+        state.blocks = createSampleBlocks(state.landAreaSqm); state.selectedId = "blk-living";
         pushHistory(); syncAllUI(); renderBlocks(); showToast("サンプル配置に戻しました");
       });
 
       document.getElementById("exportJsonBtn").addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(snapshotState(), null, 2)], { type: "application/json" });
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "cad-plan.json";
-        a.click();
+        a.href = URL.createObjectURL(blob); a.download = "cad-plan.json"; a.click();
       });
       document.getElementById("importJsonInput").addEventListener("change", (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-          try {
-            const data = JSON.parse(String(reader.result));
-            applySnapshot(data);
-            pushHistory();
-            showToast("JSONを読み込みました");
-          } catch {
-            showToast("JSONの読み込みに失敗しました");
-          }
+          try { applySnapshot(JSON.parse(String(reader.result))); pushHistory(); showToast("JSONを読み込みました"); }
+          catch { showToast("JSONの読み込みに失敗しました"); }
         };
         reader.readAsText(file);
       });
@@ -1133,16 +1038,12 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          canvas.width = svg.clientWidth || 900;
-          canvas.height = svg.clientHeight || 580;
+          canvas.width = svg.clientWidth || 900; canvas.height = svg.clientHeight || 540;
           const ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#f8fafc";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0);
           const a = document.createElement("a");
-          a.href = canvas.toDataURL("image/png");
-          a.download = "cad-plan.png";
-          a.click();
+          a.href = canvas.toDataURL("image/png"); a.download = "cad-plan.png"; a.click();
           showToast("PNGを書き出しました");
         };
         img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
@@ -1151,7 +1052,7 @@
       document.getElementById("helpBtn").addEventListener("click", () => {
         openModal({
           title: "使い方",
-          bodyHtml: "<p>・ブロックはドラッグで移動、右下の青い角でサイズ変更できます。</p><p>・空白ドラッグで画面移動、右端の＋／－／中央で拡大縮小できます。</p><p>・Deleteキーで選択中のブロックを削除できます。</p>",
+          bodyHtml: "<p>1〜10の順番に進めると迷わず配置できます。</p><p>ブロックはドラッグ移動、右下の青い角でサイズ変更、Deleteで削除できます。</p>",
           buttons: [{ label: "閉じる" }]
         });
       });
