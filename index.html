@@ -134,15 +134,32 @@
       </div>
     </section>
 
-    <!-- 3. 土地の形を選択・道路の向き（接道側） -->
+    <!-- 3. 土地の形を選択・一辺ごとの長さ指定・道路の向き -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-      <h2 class="text-sm font-bold text-slate-900">3. 土地の形・道路の向き（接道側）</h2>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+      <h2 class="text-sm font-bold text-slate-900">3. 土地の形・一辺の長さ・道路の向き（接道側）</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
         <button type="button" data-land-shape="rect" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-slate-900 text-white border-slate-900">整形地（長方形）</button>
         <button type="button" data-land-shape="l_shape" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 hover:bg-slate-50">L字型（不整形）</button>
         <button type="button" data-land-shape="flag" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 hover:bg-slate-50">旗竿地</button>
         <button type="button" data-land-shape="trapezoid" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 hover:bg-slate-50">台形・角切り</button>
+        <button type="button" data-land-shape="custom" class="land-shape-btn py-2 px-2.5 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200 hover:bg-slate-50">カスタム（一辺指定）</button>
       </div>
+
+      <div id="customEdgesPanel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-slate-800">一辺ずつの長さ指定（m）</div>
+            <div id="customAreaNote" class="text-[11px] text-slate-500">時計回りに各辺の長さを入力します</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="addEdgeBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold">+ 辺を追加</button>
+            <button id="removeEdgeBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold">- 辺を減らす</button>
+            <button id="syncEdgesToAreaBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">敷地面積に合わせる</button>
+          </div>
+        </div>
+        <div id="edgeInputsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
         <span class="text-xs font-bold text-slate-700">道路の向き：<span id="roadDirLabel" class="text-slate-900">南側接道</span></span>
         <div class="grid grid-cols-4 gap-1.5 w-full sm:w-auto">
@@ -192,7 +209,7 @@
       </div>
     </section>
 
-    <!-- 6. 選択中のブロック（1つだけ配置） -->
+    <!-- 6. 選択中のブロック -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-sm font-bold text-slate-900">6. 選択中のブロック</h2>
@@ -424,6 +441,7 @@
         coveragePct: 60,
         farPct: 200,
         landShape: "rect",
+        customEdges: [12.0, 10.0, 12.0, 10.0],
         roadDir: "S",
         roadWidth: 4.0,
         flagWidth: 3.0,
@@ -450,6 +468,7 @@
       const landLayer = document.getElementById("landLayer");
       const ghostLayer = document.getElementById("ghostLayer");
       const blocksLayer = document.getElementById("blocksLayer");
+      const dimLayer = document.getElementById("dimLayer");
       const compassHud = document.getElementById("compassHud");
       const toastEl = document.getElementById("toast");
 
@@ -508,6 +527,7 @@
           coveragePct: state.coveragePct,
           farPct: state.farPct,
           landShape: state.landShape,
+          customEdges: state.customEdges,
           roadDir: state.roadDir,
           roadWidth: state.roadWidth,
           flagWidth: state.flagWidth,
@@ -533,6 +553,9 @@
 
       function applySnapshot(snap) {
         Object.assign(state, snap);
+        if (!Array.isArray(state.customEdges) || state.customEdges.length < 3) {
+          state.customEdges = [12.0, 10.0, 12.0, 10.0];
+        }
         state.northDeg = normalizeDeg(state.northDeg || 0);
         syncAllUI();
         renderAll();
@@ -559,7 +582,41 @@
         document.getElementById("redoBtn").disabled = historyIndex >= history.length - 1;
       }
 
+      function buildCustomPolygonMeters() {
+        const edges = (state.customEdges || []).map((v) => Math.max(1, Number(v) || 1));
+        const n = edges.length;
+        const pts = [];
+        let x = 0, y = 0, angle = 0;
+
+        for (let i = 0; i < n; i++) {
+          pts.push({ x, y });
+          const len = edges[i];
+          x += Math.cos(angle) * len;
+          y += Math.sin(angle) * len;
+          angle += (2 * Math.PI) / n;
+        }
+
+        // 重心を原点に寄せて見やすく配置
+        const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+        const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+        return pts.map((p) => ({ x: p.x - cx, y: p.y - cy }));
+      }
+
+      function calcPolygonAreaSqm(poly) {
+        if (!poly || poly.length < 3) return 0;
+        let sum = 0;
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i];
+          const b = poly[(i + 1) % poly.length];
+          sum += a.x * b.y - b.x * a.y;
+        }
+        return Math.abs(sum) / 2;
+      }
+
       function getLandPolygonMeters() {
+        if (state.landShape === "custom") {
+          return buildCustomPolygonMeters();
+        }
         const area = Math.max(25, state.landAreaSqm);
         const side = Math.sqrt(area);
         const half = side / 2;
@@ -647,11 +704,28 @@
 
       function renderLandLayer() {
         landLayer.innerHTML = "";
+        dimLayer.innerHTML = "";
         const poly = getLandPolygonMeters();
         const pointsStr = poly.map((p) => `${p.x * SCALE},${p.y * SCALE}`).join(" ");
         landLayer.appendChild(createSvgEl("polygon", {
           points: pointsStr, fill: "rgba(255,255,255,0.88)", stroke: "#0f172a", "stroke-width": "2.5"
         }));
+
+        // 各辺の長さラベルを表示
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i];
+          const b = poly[(i + 1) % poly.length];
+          const lenM = Math.hypot(b.x - a.x, b.y - a.y);
+          const mx = ((a.x + b.x) / 2) * SCALE;
+          const my = ((a.y + b.y) / 2) * SCALE;
+          const label = createSvgEl("text", {
+            x: mx, y: my - 5,
+            "text-anchor": "middle", "font-size": "10", "font-weight": "700",
+            fill: "#0f172a", stroke: "#ffffff", "stroke-width": "3", "paint-order": "stroke"
+          });
+          label.textContent = state.landShape === "custom" ? `辺${i + 1}: ${(state.customEdges[i] ?? lenM).toFixed(1)}m` : `${lenM.toFixed(1)}m`;
+          dimLayer.appendChild(label);
+        }
 
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         poly.forEach((p) => {
@@ -661,7 +735,7 @@
         const roadLabels = { N: "北側道路", E: "東側道路", S: "南側道路", W: "西側道路" };
         const roadText = createSvgEl("text", {
           x: (minX + maxX) / 2,
-          y: state.roadDir === "N" ? minY - 12 : maxY + 24,
+          y: state.roadDir === "N" ? minY - 14 : maxY + 26,
           "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155"
         });
         roadText.textContent = `${roadLabels[state.roadDir]}（幅員 ${state.roadWidth.toFixed(1)}m）`;
@@ -770,6 +844,46 @@
         });
       }
 
+      function renderCustomEdgesInputs() {
+        const panel = document.getElementById("customEdgesPanel");
+        const isCustom = state.landShape === "custom";
+        panel.classList.toggle("hidden", !isCustom);
+        if (!isCustom) return;
+
+        const grid = document.getElementById("edgeInputsGrid");
+        grid.innerHTML = "";
+        state.customEdges.forEach((len, idx) => {
+          const wrap = document.createElement("div");
+          wrap.className = "bg-white border border-slate-200 rounded-lg p-2";
+          wrap.innerHTML = `
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">辺 ${idx + 1} (m)</label>
+            <input type="number" step="0.5" min="1" max="100" value="${Number(len).toFixed(1)}" data-edge-idx="${idx}"
+              class="custom-edge-input w-full px-2 py-1 rounded border border-slate-300 text-xs font-bold" />
+          `;
+          grid.appendChild(wrap);
+        });
+
+        grid.querySelectorAll(".custom-edge-input").forEach((inp) => {
+          inp.addEventListener("change", (e) => {
+            const idx = Number(e.target.dataset.edgeIdx);
+            const val = Math.max(1, Number(e.target.value) || 1);
+            state.customEdges[idx] = val;
+            pushHistory();
+            updateCustomAreaNote();
+            renderAll();
+          });
+        });
+        updateCustomAreaNote();
+      }
+
+      function updateCustomAreaNote() {
+        const poly = buildCustomPolygonMeters();
+        const approxArea = calcPolygonAreaSqm(poly);
+        const approxTsubo = approxArea / SQM_PER_TSUBO;
+        document.getElementById("customAreaNote").textContent =
+          `正${state.customEdges.length}角形ベースで描画中（図形面積目安：約 ${approxArea.toFixed(1)} m² / ${approxTsubo.toFixed(1)} 坪）`;
+      }
+
       function updateCoverageFarUI() {
         const landSqm = state.landAreaSqm;
         const tsubo = landSqm / SQM_PER_TSUBO;
@@ -873,6 +987,7 @@
           b.className = `sun-mode-btn px-2.5 py-1.5 rounded-xl border text-xs font-bold ${active ? "bg-slate-900 text-white border-slate-900" : "bg-white text-amber-900 border-amber-200"}`;
         });
 
+        renderCustomEdgesInputs();
         syncSelectionUI();
         updateCoverageFarUI();
       }
@@ -977,7 +1092,28 @@
       document.getElementById("floor2Btn").addEventListener("click", () => { state.currentFloor = 2; syncAllUI(); renderBlocks(); });
       document.getElementById("ghostOtherFloor").addEventListener("change", (e) => { state.ghostOtherFloor = e.target.checked; renderBlocks(); });
 
-      document.querySelectorAll(".land-shape-btn").forEach((b) => b.addEventListener("click", () => { state.landShape = b.dataset.landShape; pushHistory(); syncAllUI(); renderAll(); }));
+      document.querySelectorAll(".land-shape-btn").forEach((b) => b.addEventListener("click", () => {
+        state.landShape = b.dataset.landShape;
+        pushHistory(); syncAllUI(); renderAll();
+      }));
+      document.getElementById("addEdgeBtn").addEventListener("click", () => {
+        if (state.customEdges.length >= 12) return;
+        state.customEdges.push(10.0);
+        pushHistory(); renderCustomEdgesInputs(); renderAll();
+      });
+      document.getElementById("removeEdgeBtn").addEventListener("click", () => {
+        if (state.customEdges.length <= 3) return;
+        state.customEdges.pop();
+        pushHistory(); renderCustomEdgesInputs(); renderAll();
+      });
+      document.getElementById("syncEdgesToAreaBtn").addEventListener("click", () => {
+        const side = Math.sqrt(Math.max(25, state.landAreaSqm));
+        const len = Math.max(2, Math.round(side * 2) / 2);
+        state.customEdges = [len, len, len, len];
+        pushHistory(); renderCustomEdgesInputs(); renderAll();
+        showToast("現在の敷地面積に合わせて4辺を更新しました");
+      });
+
       document.querySelectorAll(".road-dir-btn").forEach((b) => b.addEventListener("click", () => { state.roadDir = b.dataset.roadDir; pushHistory(); syncAllUI(); renderAll(); }));
       document.querySelectorAll(".sun-mode-btn").forEach((b) => b.addEventListener("click", () => { state.sunMode = b.dataset.sunMode; syncAllUI(); renderSunLayer(); }));
       document.getElementById("sunToggle").addEventListener("change", (e) => { state.sunVisible = e.target.checked; renderSunLayer(); });
@@ -1052,7 +1188,7 @@
       document.getElementById("helpBtn").addEventListener("click", () => {
         openModal({
           title: "使い方",
-          bodyHtml: "<p>1〜10の順番に進めると迷わず配置できます。</p><p>ブロックはドラッグ移動、右下の青い角でサイズ変更、Deleteで削除できます。</p>",
+          bodyHtml: "<p>3で「カスタム（一辺指定）」を選ぶと、各辺の長さ（m）を入力できます。</p><p>ブロックはドラッグ移動、右下の青い角でサイズ変更、Deleteで削除できます。</p>",
           buttons: [{ label: "閉じる" }]
         });
       });
