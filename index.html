@@ -209,15 +209,15 @@
       </div>
     </section>
 
-    <!-- 6. 選択中のブロック -->
+    <!-- 6. 選択中のブロック（形・変形対応） -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="text-sm font-bold text-slate-900">6. 選択中のブロック</h2>
+        <h2 class="text-sm font-bold text-slate-900">6. 選択中のブロック（形・サイズ変形）</h2>
         <span id="selectedBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">未選択</span>
       </div>
 
       <div id="noSelectionHint" class="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-3 text-center">
-        図面上のブロックをクリックすると、名称・幅・奥行・畳数・向きなどを編集できます。
+        図面上のブロックをクリックすると、名称・幅・奥行・形（L字・台形・頂点自由変形）などを編集できます。
       </div>
 
       <div id="selectionEditor" class="hidden space-y-2.5">
@@ -235,7 +235,27 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-600">ブロックの形・変形</span>
+            <span id="shapeModeHint" class="text-[11px] text-sky-700 font-semibold">長方形</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-blk-shape="rect" class="blk-shape-btn py-1.5 px-2 rounded-xl border text-xs font-bold bg-slate-900 text-white border-slate-900">長方形</button>
+            <button type="button" data-blk-shape="l_shape" class="blk-shape-btn py-1.5 px-2 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200">L字型</button>
+            <button type="button" data-blk-shape="trapezoid" class="blk-shape-btn py-1.5 px-2 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200">台形・斜め</button>
+            <button type="button" data-blk-shape="polygon" class="blk-shape-btn py-1.5 px-2 rounded-xl border text-xs font-bold bg-white text-slate-700 border-slate-200">自由変形</button>
+          </div>
+          <div id="polyVertexControls" class="hidden flex flex-wrap items-center justify-between gap-1.5 bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1.5 text-xs">
+            <span class="text-sky-900 font-semibold">図面上の丸い角をドラッグして変形できます</span>
+            <div class="flex items-center gap-1">
+              <button id="addBlkVertexBtn" type="button" class="px-2 py-0.5 rounded bg-white border border-sky-300 text-sky-900 font-bold text-[11px]">+ 角追加</button>
+              <button id="delBlkVertexBtn" type="button" class="px-2 py-0.5 rounded bg-white border border-sky-300 text-sky-900 font-bold text-[11px]">- 角削除</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rectSizeInputs" class="grid grid-cols-3 gap-2">
           <div>
             <label for="propW" class="block text-[11px] font-semibold text-slate-600 mb-1">幅 (m)</label>
             <input id="propW" type="number" step="0.5" min="0.5" max="30" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
@@ -246,13 +266,13 @@
           </div>
           <div>
             <label for="propTatami" class="block text-[11px] font-semibold text-slate-600 mb-1">畳数 (帖)</label>
-            <input id="propTatami" type="number" step="0.5" min="0.5" max="120" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold" />
+            <input id="propTatami" type="number" step="0.5" min="0.5" max="120" readonly class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600" />
           </div>
         </div>
 
         <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs">
           <span class="text-slate-500">面積目安</span>
-          <span id="propAreaSummary" class="font-bold text-slate-800">0.00 m²（0.00 坪）</span>
+          <span id="propAreaSummary" class="font-bold text-slate-800">0.00 m²（0.00 坪 / 0.0 帖）</span>
         </div>
 
         <div id="underfloorWrap" class="hidden flex items-center justify-between bg-amber-50/70 px-2.5 py-1.5 rounded-xl border border-amber-200">
@@ -272,7 +292,7 @@
     <section class="relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
         <h2 class="text-sm font-bold text-slate-900">7. 間取り図エリア</h2>
-        <span class="text-[11px] text-slate-500">ドラッグ移動 / 右下角リサイズ / 空白ドラッグでパン</span>
+        <span class="text-[11px] text-slate-500">本体ドラッグ移動 / 青ハンドルで変形・リサイズ</span>
       </div>
       <div id="canvasWrapper" class="cad-grid-bg w-full h-[460px] sm:h-[540px] relative overflow-hidden">
         <svg id="cadSvg" class="w-full h-full block touch-none select-none" xmlns="http://www.w3.org/2000/svg">
@@ -424,14 +444,14 @@
         const bx = Math.round((-side * 0.35) * 2) / 2;
         const by = Math.round((-side * 0.25) * 2) / 2;
         return [
-          { id: "blk-kitchen", floor: 1, type: "kitchen", label: "キッチン", x: bx, y: by, w: 3.0, h: 2.5, rot: 0, underfloor: false },
-          { id: "blk-dining", floor: 1, type: "dining", label: "ダイニング", x: bx + 3.0, y: by, w: 3.5, h: 3.0, rot: 0, underfloor: false },
-          { id: "blk-living", floor: 1, type: "building", label: "リビング", x: bx, y: by + 2.5, w: 4.5, h: 4.0, rot: 0, underfloor: true },
-          { id: "blk-entrance", floor: 1, type: "entrance", label: "玄関・ホール", x: bx + 4.5, y: by + 3.0, w: 2.0, h: 2.0, rot: 0, underfloor: false },
-          { id: "blk-bath", floor: 1, type: "bath", label: "風呂", x: bx + 4.5, y: by + 5.0, w: 2.0, h: 2.0, rot: 0, underfloor: false },
-          { id: "blk-garden", floor: 1, type: "garden", label: "庭・アプローチ", x: bx + 3.5, y: by + 7.3, w: 3.0, h: 3.0, rot: 0, underfloor: false },
-          { id: "blk-master", floor: 2, type: "room", label: "主寝室", x: bx, y: by, w: 4.0, h: 4.0, rot: 0, underfloor: false },
-          { id: "blk-balcony", floor: 2, type: "balcony", label: "バルコニー", x: bx, y: by + 4.0, w: 4.0, h: 1.5, rot: 0, underfloor: false }
+          { id: "blk-kitchen", floor: 1, type: "kitchen", label: "キッチン", shape: "rect", x: bx, y: by, w: 3.0, h: 2.5, rot: 0, underfloor: false },
+          { id: "blk-dining", floor: 1, type: "dining", label: "ダイニング", shape: "rect", x: bx + 3.0, y: by, w: 3.5, h: 3.0, rot: 0, underfloor: false },
+          { id: "blk-living", floor: 1, type: "building", label: "リビング", shape: "rect", x: bx, y: by + 2.5, w: 4.5, h: 4.0, rot: 0, underfloor: true },
+          { id: "blk-entrance", floor: 1, type: "entrance", label: "玄関・ホール", shape: "rect", x: bx + 4.5, y: by + 3.0, w: 2.0, h: 2.0, rot: 0, underfloor: false },
+          { id: "blk-bath", floor: 1, type: "bath", label: "風呂", shape: "rect", x: bx + 4.5, y: by + 5.0, w: 2.0, h: 2.0, rot: 0, underfloor: false },
+          { id: "blk-garden", floor: 1, type: "garden", label: "庭・アプローチ", shape: "rect", x: bx + 3.5, y: by + 7.3, w: 3.0, h: 3.0, rot: 0, underfloor: false },
+          { id: "blk-master", floor: 2, type: "room", label: "主寝室", shape: "rect", x: bx, y: by, w: 4.0, h: 4.0, rot: 0, underfloor: false },
+          { id: "blk-balcony", floor: 2, type: "balcony", label: "バルコニー", shape: "rect", x: bx, y: by + 4.0, w: 4.0, h: 1.5, rot: 0, underfloor: false }
         ];
       }
 
@@ -519,7 +539,69 @@
       function snapHalf(v) { return Math.round(v * 2) / 2; }
       function normalizeDeg(d) { return ((d % 360) + 360) % 360; }
       function getBlockById(id) { return state.blocks.find((b) => b.id === id) || null; }
-      function getAreaSqm(blk) { return blk.w * blk.h; }
+
+      function calcPolygonAreaSqm(poly) {
+        if (!poly || poly.length < 3) return 0;
+        let sum = 0;
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i];
+          const b = poly[(i + 1) % poly.length];
+          sum += a.x * b.y - b.x * a.y;
+        }
+        return Math.abs(sum) / 2;
+      }
+
+      function getBlockLocalPoints(blk) {
+        const w = blk.w;
+        const h = blk.h;
+        const shape = blk.shape || "rect";
+
+        if (shape === "l_shape") {
+          const cutX = w * 0.5;
+          const cutY = h * 0.45;
+          return [
+            { x: 0, y: 0 },
+            { x: cutX, y: 0 },
+            { x: cutX, y: cutY },
+            { x: w, y: cutY },
+            { x: w, y: h },
+            { x: 0, y: h }
+          ];
+        }
+        if (shape === "trapezoid") {
+          const inset = Math.min(w * 0.2, 1.0);
+          return [
+            { x: inset, y: 0 },
+            { x: w - inset, y: 0 },
+            { x: w, y: h },
+            { x: 0, y: h }
+          ];
+        }
+        if (shape === "polygon") {
+          if (!Array.isArray(blk.points) || blk.points.length < 3) {
+            blk.points = [
+              { x: 0, y: 0 },
+              { x: w * 0.6, y: 0 },
+              { x: w, y: h * 0.35 },
+              { x: w, y: h },
+              { x: w * 0.4, y: h },
+              { x: 0, y: h * 0.7 }
+            ];
+          }
+          return blk.points;
+        }
+        return [
+          { x: 0, y: 0 },
+          { x: w, y: 0 },
+          { x: w, y: h },
+          { x: 0, y: h }
+        ];
+      }
+
+      function getAreaSqm(blk) {
+        if ((blk.shape || "rect") === "rect") return blk.w * blk.h;
+        return calcPolygonAreaSqm(getBlockLocalPoints(blk));
+      }
 
       function snapshotState() {
         return JSON.parse(JSON.stringify({
@@ -595,28 +677,13 @@
           y += Math.sin(angle) * len;
           angle += (2 * Math.PI) / n;
         }
-
-        // 重心を原点に寄せて見やすく配置
         const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
         const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
         return pts.map((p) => ({ x: p.x - cx, y: p.y - cy }));
       }
 
-      function calcPolygonAreaSqm(poly) {
-        if (!poly || poly.length < 3) return 0;
-        let sum = 0;
-        for (let i = 0; i < poly.length; i++) {
-          const a = poly[i];
-          const b = poly[(i + 1) % poly.length];
-          sum += a.x * b.y - b.x * a.y;
-        }
-        return Math.abs(sum) / 2;
-      }
-
       function getLandPolygonMeters() {
-        if (state.landShape === "custom") {
-          return buildCustomPolygonMeters();
-        }
+        if (state.landShape === "custom") return buildCustomPolygonMeters();
         const area = Math.max(25, state.landAreaSqm);
         const side = Math.sqrt(area);
         const half = side / 2;
@@ -711,15 +778,13 @@
           points: pointsStr, fill: "rgba(255,255,255,0.88)", stroke: "#0f172a", "stroke-width": "2.5"
         }));
 
-        // 各辺の長さラベルを表示
         for (let i = 0; i < poly.length; i++) {
           const a = poly[i];
           const b = poly[(i + 1) % poly.length];
           const lenM = Math.hypot(b.x - a.x, b.y - a.y);
-          const mx = ((a.x + b.x) / 2) * SCALE;
-          const my = ((a.y + b.y) / 2) * SCALE;
           const label = createSvgEl("text", {
-            x: mx, y: my - 5,
+            x: ((a.x + b.x) / 2) * SCALE,
+            y: ((a.y + b.y) / 2) * SCALE - 5,
             "text-anchor": "middle", "font-size": "10", "font-weight": "700",
             fill: "#0f172a", stroke: "#ffffff", "stroke-width": "3", "paint-order": "stroke"
           });
@@ -761,8 +826,9 @@
         const otherFloor = state.currentFloor === 1 ? 2 : 1;
         if (state.ghostOtherFloor) {
           state.blocks.filter((b) => b.floor === otherFloor).forEach((b) => {
-            ghostLayer.appendChild(createSvgEl("rect", {
-              x: b.x * SCALE, y: b.y * SCALE, width: b.w * SCALE, height: b.h * SCALE,
+            const pts = getBlockLocalPoints(b).map((p) => `${(b.x + p.x) * SCALE},${(b.y + p.y) * SCALE}`).join(" ");
+            ghostLayer.appendChild(createSvgEl("polygon", {
+              points: pts,
               fill: "rgba(148,163,184,0.14)", stroke: "rgba(100,116,139,0.45)", "stroke-dasharray": "4 3"
             }));
           });
@@ -771,37 +837,67 @@
         state.blocks.filter((b) => b.floor === state.currentFloor).forEach((blk) => {
           const meta = BLOCK_TYPES[blk.type] || BLOCK_TYPES.room;
           const isSelected = blk.id === state.selectedId;
-          const x = blk.x * SCALE, y = blk.y * SCALE, w = blk.w * SCALE, h = blk.h * SCALE;
+          const localPts = getBlockLocalPoints(blk);
+          const worldPtsStr = localPts.map((p) => `${(blk.x + p.x) * SCALE},${(blk.y + p.y) * SCALE}`).join(" ");
+
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          localPts.forEach((p) => {
+            const wx = (blk.x + p.x) * SCALE;
+            const wy = (blk.y + p.y) * SCALE;
+            minX = Math.min(minX, wx); maxX = Math.max(maxX, wx);
+            minY = Math.min(minY, wy); maxY = Math.max(maxY, wy);
+          });
 
           const group = createSvgEl("g", { class: "cursor-move", "data-id": blk.id });
-          group.appendChild(createSvgEl("rect", {
-            x, y, width: w, height: h,
+          group.appendChild(createSvgEl("polygon", {
+            points: worldPtsStr,
             fill: meta.fill,
             stroke: isSelected ? "#0284c7" : meta.stroke,
             "stroke-width": isSelected ? "2.6" : "1.5",
             "stroke-dasharray": blk.type === "void" ? "5 3" : "none"
           }));
 
+          const cx = (minX + maxX) / 2;
+          const cy = (minY + maxY) / 2;
+
           const label = createSvgEl("text", {
-            x: x + w / 2, y: y + h / 2 - 4,
+            x: cx, y: cy - 4,
             "text-anchor": "middle", "font-size": "11", "font-weight": "700", fill: meta.textColor
           });
           label.textContent = blk.label;
           group.appendChild(label);
 
           const sub = createSvgEl("text", {
-            x: x + w / 2, y: y + h / 2 + 11,
+            x: cx, y: cy + 11,
             "text-anchor": "middle", "font-size": "9.5", fill: "#475569"
           });
-          sub.textContent = `${blk.w}×${blk.h}m (${(getAreaSqm(blk) / SQM_PER_TATAMI).toFixed(1)}帖)`;
+          sub.textContent = `${(getAreaSqm(blk) / SQM_PER_TATAMI).toFixed(1)}帖`;
           group.appendChild(sub);
 
           if (isSelected) {
-            group.appendChild(createSvgEl("rect", {
-              x: x + w - 9, y: y + h - 9, width: 9, height: 9,
-              fill: "#0284c7", stroke: "#ffffff", "stroke-width": "1.2",
-              class: "cursor-nwse-resize", "data-resize": blk.id
-            }));
+            if ((blk.shape || "rect") === "polygon") {
+              localPts.forEach((p, idx) => {
+                const handle = createSvgEl("circle", {
+                  cx: (blk.x + p.x) * SCALE,
+                  cy: (blk.y + p.y) * SCALE,
+                  r: 6,
+                  fill: "#0284c7",
+                  stroke: "#ffffff",
+                  "stroke-width": "1.6",
+                  class: "cursor-crosshair",
+                  "data-vertex-idx": String(idx)
+                });
+                group.appendChild(handle);
+              });
+            } else {
+              group.appendChild(createSvgEl("rect", {
+                x: (blk.x + blk.w) * SCALE - 9,
+                y: (blk.y + blk.h) * SCALE - 9,
+                width: 9, height: 9,
+                fill: "#0284c7", stroke: "#ffffff", "stroke-width": "1.2",
+                class: "cursor-nwse-resize", "data-resize": blk.id
+              }));
+            }
           }
 
           group.addEventListener("pointerdown", (e) => {
@@ -811,16 +907,26 @@
             syncSelectionUI();
             renderBlocks();
 
+            const vertexAttr = e.target.getAttribute("data-vertex-idx");
+            const isVertex = vertexAttr !== null && (blk.shape || "rect") === "polygon";
             const isResize = e.target.getAttribute("data-resize") === blk.id;
             const startWorld = clientToWorldMeters(e.clientX, e.clientY);
             const orig = { x: blk.x, y: blk.y, w: blk.w, h: blk.h };
+            const origPts = localPts.map((p) => ({ x: p.x, y: p.y }));
             let moved = false;
 
             const onMove = (ev) => {
               const cur = clientToWorldMeters(ev.clientX, ev.clientY);
               const dx = cur.x - startWorld.x, dy = cur.y - startWorld.y;
               if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) moved = true;
-              if (isResize) {
+
+              if (isVertex) {
+                const idx = Number(vertexAttr);
+                blk.points = origPts.map((p, i) => i === idx
+                  ? { x: snapHalf(p.x + dx), y: snapHalf(p.y + dy) }
+                  : { x: p.x, y: p.y }
+                );
+              } else if (isResize) {
                 blk.w = Math.max(0.5, snapHalf(orig.w + dx));
                 blk.h = Math.max(0.5, snapHalf(orig.h + dy));
               } else {
@@ -866,8 +972,7 @@
         grid.querySelectorAll(".custom-edge-input").forEach((inp) => {
           inp.addEventListener("change", (e) => {
             const idx = Number(e.target.dataset.edgeIdx);
-            const val = Math.max(1, Number(e.target.value) || 1);
-            state.customEdges[idx] = val;
+            state.customEdges[idx] = Math.max(1, Number(e.target.value) || 1);
             pushHistory();
             updateCustomAreaNote();
             renderAll();
@@ -879,9 +984,8 @@
       function updateCustomAreaNote() {
         const poly = buildCustomPolygonMeters();
         const approxArea = calcPolygonAreaSqm(poly);
-        const approxTsubo = approxArea / SQM_PER_TSUBO;
         document.getElementById("customAreaNote").textContent =
-          `正${state.customEdges.length}角形ベースで描画中（図形面積目安：約 ${approxArea.toFixed(1)} m² / ${approxTsubo.toFixed(1)} 坪）`;
+          `正${state.customEdges.length}角形ベースで描画中（図形面積目安：約 ${approxArea.toFixed(1)} m² / ${(approxArea / SQM_PER_TSUBO).toFixed(1)} 坪）`;
       }
 
       function updateCoverageFarUI() {
@@ -940,12 +1044,24 @@
         editor.classList.remove("hidden");
         hint.classList.add("hidden");
         badge.textContent = `${blk.floor}階`;
+
+        const shape = blk.shape || "rect";
+        const shapeNames = { rect: "長方形", l_shape: "L字型", trapezoid: "台形・斜め", polygon: "自由変形" };
+        document.getElementById("shapeModeHint").textContent = shapeNames[shape] || "長方形";
+        document.querySelectorAll(".blk-shape-btn").forEach((b) => {
+          const active = b.dataset.blkShape === shape;
+          b.className = `blk-shape-btn py-1.5 px-2 rounded-xl border text-xs font-bold ${active ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"}`;
+        });
+        document.getElementById("polyVertexControls").classList.toggle("hidden", shape !== "polygon");
+        document.getElementById("rectSizeInputs").classList.toggle("hidden", shape === "polygon");
+
         document.getElementById("propName").value = blk.label;
         document.getElementById("propFloor").value = String(blk.floor);
         document.getElementById("propW").value = blk.w;
         document.getElementById("propH").value = blk.h;
-        document.getElementById("propTatami").value = (getAreaSqm(blk) / SQM_PER_TATAMI).toFixed(1);
-        document.getElementById("propAreaSummary").textContent = `${getAreaSqm(blk).toFixed(2)} m²（${(getAreaSqm(blk) / SQM_PER_TSUBO).toFixed(2)} 坪）`;
+        const area = getAreaSqm(blk);
+        document.getElementById("propTatami").value = (area / SQM_PER_TATAMI).toFixed(1);
+        document.getElementById("propAreaSummary").textContent = `${area.toFixed(2)} m²（${(area / SQM_PER_TSUBO).toFixed(2)} 坪 / ${(area / SQM_PER_TATAMI).toFixed(1)} 帖）`;
         document.getElementById("underfloorWrap").classList.toggle("hidden", blk.type !== "building");
         document.getElementById("propUnderfloor").checked = Boolean(blk.underfloor);
         isSyncingProps = false;
@@ -1003,6 +1119,9 @@
         const blk = getBlockById(state.selectedId);
         if (!blk) return;
         const tmp = blk.w; blk.w = blk.h; blk.h = tmp;
+        if (Array.isArray(blk.points)) {
+          blk.points = blk.points.map((p) => ({ x: snapHalf(-p.y + blk.w), y: snapHalf(p.x) }));
+        }
         blk.rot = normalizeDeg((blk.rot || 0) + 90);
         pushHistory(); syncSelectionUI(); renderBlocks(); updateCoverageFarUI();
       }
@@ -1010,7 +1129,13 @@
       function duplicateSelected() {
         const blk = getBlockById(state.selectedId);
         if (!blk) return;
-        const copy = { ...blk, id: "blk-" + Date.now(), x: blk.x + 1, y: blk.y + 1 };
+        const copy = {
+          ...blk,
+          id: "blk-" + Date.now(),
+          x: blk.x + 1,
+          y: blk.y + 1,
+          points: Array.isArray(blk.points) ? blk.points.map((p) => ({ ...p })) : undefined
+        };
         state.blocks.push(copy); state.selectedId = copy.id;
         pushHistory(); syncSelectionUI(); renderBlocks(); updateCoverageFarUI();
         showToast("ブロックを複製しました");
@@ -1061,13 +1186,52 @@
           if (!meta) return;
           const blk = {
             id: "blk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-            floor: state.currentFloor, type, label: meta.label,
+            floor: state.currentFloor, type, label: meta.label, shape: "rect",
             x: 0, y: 0, w: meta.defaultW, h: meta.defaultH, rot: 0, underfloor: false
           };
           state.blocks.push(blk); state.selectedId = blk.id;
           pushHistory(); syncSelectionUI(); renderBlocks(); updateCoverageFarUI();
           showToast(`${meta.label}を追加しました`);
         });
+      });
+
+      document.querySelectorAll(".blk-shape-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const blk = getBlockById(state.selectedId);
+          if (!blk) return;
+          const nextShape = btn.dataset.blkShape;
+          blk.shape = nextShape;
+          if (nextShape === "polygon" && (!Array.isArray(blk.points) || blk.points.length < 3)) {
+            blk.points = [
+              { x: 0, y: 0 },
+              { x: blk.w * 0.6, y: 0 },
+              { x: blk.w, y: blk.h * 0.35 },
+              { x: blk.w, y: blk.h },
+              { x: blk.w * 0.4, y: blk.h },
+              { x: 0, y: blk.h * 0.7 }
+            ];
+          }
+          pushHistory(); syncSelectionUI(); renderBlocks(); updateCoverageFarUI();
+        });
+      });
+
+      document.getElementById("addBlkVertexBtn").addEventListener("click", () => {
+        const blk = getBlockById(state.selectedId);
+        if (!blk) return;
+        const pts = getBlockLocalPoints(blk);
+        if (pts.length >= 10) return;
+        const a = pts[pts.length - 1];
+        const b = pts[0];
+        pts.push({ x: snapHalf((a.x + b.x) / 2), y: snapHalf((a.y + b.y) / 2) });
+        blk.points = pts;
+        pushHistory(); renderBlocks(); updateCoverageFarUI();
+      });
+
+      document.getElementById("delBlkVertexBtn").addEventListener("click", () => {
+        const blk = getBlockById(state.selectedId);
+        if (!blk || !Array.isArray(blk.points) || blk.points.length <= 3) return;
+        blk.points.pop();
+        pushHistory(); renderBlocks(); updateCoverageFarUI();
       });
 
       ["propName", "propFloor", "propW", "propH", "propUnderfloor"].forEach((id) => {
@@ -1188,7 +1352,7 @@
       document.getElementById("helpBtn").addEventListener("click", () => {
         openModal({
           title: "使い方",
-          bodyHtml: "<p>3で「カスタム（一辺指定）」を選ぶと、各辺の長さ（m）を入力できます。</p><p>ブロックはドラッグ移動、右下の青い角でサイズ変更、Deleteで削除できます。</p>",
+          bodyHtml: "<p>6でブロックの形を「長方形・L字型・台形・斜め・自由変形」に切り替えられます。</p><p>自由変形では図面上の青い丸をドラッグして形を変えられます。</p>",
           buttons: [{ label: "閉じる" }]
         });
       });
